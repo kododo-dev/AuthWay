@@ -1,0 +1,44 @@
+@page "/account/consent"
+@model ConsentModel
+@{
+    ViewData["Title"] = Model.Question is { } q ? T["{0} wants to use your account", q.AppName] : T["Connect an application"];
+}
+@if (Model.Question is { } question)
+{
+    @if (question.Host is { } host)
+    {
+        <p class="muted">@T["{0} asks for access.", host]</p>
+    }
+    <div class="person">
+        <span class="avatar small" aria-hidden="true">@Model.Initials</span>
+        <div>
+            <b>@User.Identity?.Name</b>
+            <a class="hint-link" asp-page="/Logout" asp-route-returnUrl="@question.ReturnUrl">@T["Not you? Change the account"]</a>
+        </div>
+    </div>
+    @if (Model.Items.Count > 0)
+    {
+        <ul class="checks">
+            @foreach (var item in Model.Items)
+            {
+                <li>@item</li>
+            }
+        </ul>
+    }
+    <form method="post" asp-route-ticket="@Model.Ticket">
+        <div class="pair">
+            <button class="secondary" name="allow" value="false">@T["Refuse"]</button>
+            <button name="allow" value="true">@T["Allow"]</button>
+        </div>
+    </form>
+}
+else
+{
+    <p class="message error"><span>@T["This question is no longer valid. Go back to the application and try again."]</span></p>
+}
+@section Below {
+    @if (Model.Question is not null)
+    {
+        <p class="hint below">@T["You can take it back at any time in My account."]</p>
+    }
+}

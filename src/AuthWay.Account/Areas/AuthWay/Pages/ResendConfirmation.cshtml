@@ -1,0 +1,17 @@
+@page "/account/resend-confirmation"
+@model ResendConfirmationModel
+@{
+    ViewData["Title"] = T["Confirm the email address"];
+}
+@if (Model.Done)
+{
+    <p class="message"><span>@T["If there is an account with this address, an email with a link is on its way."]</span></p>
+}
+else
+{
+    <form method="post">
+        <label>@T["Email"]<input type="email" name="Email" value="@Model.Email" autocomplete="email" required autofocus></label>
+        <button>@T["Send the link"]</button>
+    </form>
+}
+<p class="below"><a asp-page="/Login" asp-route-returnUrl="@Model.ReturnUrl">@T["Back to sign-in"]</a></p>

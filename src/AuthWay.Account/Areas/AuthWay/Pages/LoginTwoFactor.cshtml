@@ -1,0 +1,24 @@
+@page "/account/login/two-factor"
+@model LoginTwoFactorModel
+@{
+    ViewData["Title"] = T["Two-factor authentication"];
+}
+<form method="post" asp-route-returnUrl="@Model.ReturnUrl" asp-route-remember="@Model.Remember" asp-route-recovery="@Model.Recovery">
+    @if (Model.Recovery)
+    {
+        <label>@T["Recovery code"]<input name="Code" autocomplete="off" required autofocus></label>
+        <p class="hint">@T["Each code works once."]</p>
+    }
+    else
+    {
+        <p>@T["Open the app with your codes and copy the code."]</p>
+        <label>@T["Code from the authenticator app"]<input name="Code" autocomplete="one-time-code" inputmode="numeric" required autofocus></label>
+        <label class="check"><input type="checkbox" name="RememberDevice" value="true">@T["Do not ask on this device again"]</label>
+    }
+    <button>@T["Sign in"]</button>
+</form>
+<p class="below">
+    <a asp-page="/LoginTwoFactor" asp-route-returnUrl="@Model.ReturnUrl" asp-route-remember="@Model.Remember" asp-route-recovery="@(!Model.Recovery)">
+        @(Model.Recovery ? T["Use the authenticator app"] : T["Use a recovery code"])
+    </a>
+</p>

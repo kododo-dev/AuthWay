@@ -1,0 +1,7 @@
+@page "/account/access-denied"
+@model AccessDeniedModel
+@{
+    ViewData["Title"] = T["Access denied"];
+}
+<p>@T["You may not see this page."] @T["Ask an administrator for access."]</p>
+<a class="button" href="@Url.Content("~/")">@T["Back"]</a>

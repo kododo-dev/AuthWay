@@ -1,0 +1,46 @@
+@page "/account/profile"
+@model ProfileModel
+@{
+    ViewData["Title"] = T["Profile"];
+}
+@if (Model.Done)
+{
+    <p class="message done" role="status"><span>@T["Saved."]</span></p>
+}
+@if (Model.EmailSent)
+{
+    <p class="message done" role="status"><span>@T["An email with a link was sent to the new address."]</span></p>
+}
+<section class="card">
+    <div class="row"><div class="what"><span class="hint">@T["User name"]</span><b>@Model.Profile.UserName</b></div></div>
+    <div class="row">
+        <div class="what"><span class="hint">@T["Email"]</span><b>@(Model.Profile.Email ?? T["Not set"])</b></div>
+        @if (Model.Profile.Email is not null && !Model.Profile.EmailConfirmed)
+        {
+            <span class="tag warning">@T["not confirmed"]</span>
+        }
+    </div>
+</section>
+@if (Model.Features.Phone)
+{
+    <section class="card"><div class="body">
+        <form method="post" asp-page="/Manage/Profile">
+            <label>@T["Phone number"]<input type="tel" name="Phone" value="@Model.Phone" autocomplete="tel"></label>
+            <button>@T["Save"]</button>
+        </form>
+    </div></section>
+}
+@if (Model.Features.Email)
+{
+    <section class="card">
+        <div class="head"><h2>@T["Change the email address"]</h2></div>
+        <div class="body">
+            <form method="post" asp-page-handler="Email">
+                <label>@T["New email address"]<input type="email" name="NewEmail" value="@Model.NewEmail" aria-describedby="email-rule" required></label>
+                <p class="hint" id="email-rule">@T["The old address works until you open the link."]</p>
+                <partial name="_CurrentPassword" model="Model" />
+                <button>@T["Change the email address"]</button>
+            </form>
+        </div>
+    </section>
+}

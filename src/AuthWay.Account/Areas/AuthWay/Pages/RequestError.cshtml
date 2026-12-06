@@ -1,0 +1,11 @@
+@page "/account/request-error"
+@model RequestErrorModel
+@{
+    ViewData["Title"] = T["This did not work"];
+}
+<p>@T["The application that sent you here made a mistake."] @T["Go back to it and try again. If that does not help, tell the people who run it."]</p>
+@if (Model.Code is not null)
+{
+    <p class="hint">@T["Error code"]: @Model.Code</p>
+}
+<a class="button" href="@Url.Content("~/")">@T["Home page"]</a>

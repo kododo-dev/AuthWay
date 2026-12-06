@@ -1,0 +1,7 @@
+results/
+node_modules/
+# The certificate and key of step 2, and the files of npm install playwright
+*.key
+*.crt
+*.pem
+package*.json

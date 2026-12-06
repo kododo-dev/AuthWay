@@ -1,0 +1,34 @@
+<Project>
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>Latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <AssemblyName>Kododo.$(MSBuildProjectName)</AssemblyName>
+    <RootNamespace>Kododo.$(MSBuildProjectName)</RootNamespace>
+    <PackageId>Kododo.$(MSBuildProjectName)</PackageId>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Authors>Kododo</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/kododo-dev/AuthWay</RepositoryUrl>
+    <PackageIcon>logo.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Version>1.0.0-local</Version>
+  </PropertyGroup>
+
+  <!--
+    AuthWay.UI builds against Kododo.Way.Shell from NuGet; -p:UseLocalWayShell=true builds against the WayShell sources
+    checked out next to this repository (../WayShell), to work on both at once.
+  -->
+  <PropertyGroup>
+    <UseLocalWayShell Condition="'$(UseLocalWayShell)' == ''">false</UseLocalWayShell>
+    <WayShellSource Condition="'$(WayShellSource)' == ''">$(MSBuildThisFileDirectory)..\..\WayShell\src</WayShellSource>
+  </PropertyGroup>
+
+</Project>

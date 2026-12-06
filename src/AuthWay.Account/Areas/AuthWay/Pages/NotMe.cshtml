@@ -1,0 +1,36 @@
+@page "/account/not-me"
+@model NotMeModel
+@{
+    ViewData["Title"] = T["Let us secure the account"];
+}
+@if (Model.Result is { } result)
+{
+    <ol class="steps">
+        <li><b>@T["Sign out on all devices"]</b><span class="hint">@T["Done"]</span></li>
+        @if (result == NotMeResult.Locked)
+        {
+            <li><b>@T["The account is locked"]</b><span class="hint">@T["Its email address changed after this message was sent, so nobody can sign in now. Write to an administrator."]</span></li>
+        }
+        else
+        {
+            <li><b>@T["Set a new password"]</b><span class="hint">@(result == NotMeResult.LinkSent ? T["We have sent you an email with a link."] : T["Write to an administrator."])</span></li>
+            @if (Model.Features.TwoFactor)
+            {
+                <li><b>@T["Turn on the second factor"]</b><span class="hint">@T["After signing in, on the page My account."]</span></li>
+            }
+        }
+    </ol>
+}
+else if (Model.What is { } what)
+{
+    <p>@what</p>
+    <p class="hint">@T["We will sign the account out everywhere and send you a link to set a new password."]</p>
+    <form method="post" asp-route-token="@Model.Token">
+        <button>@T["Secure the account"]</button>
+    </form>
+}
+else
+{
+    <p class="message error"><span>@T["This link is no longer valid."]</span></p>
+    <a class="button" asp-page="/Login">@T["Back to sign-in"]</a>
+}

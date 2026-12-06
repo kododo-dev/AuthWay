@@ -1,0 +1,88 @@
+@page "/account"
+@model IndexModel
+@{
+    ViewData["Title"] = T["My account"];
+    var profile = Model.Profile;
+    var name = profile.UserName ?? profile.Email ?? "";
+    var initials = string.Concat(name.Split('@')[0].Split([' ', '.', '_', '-'], StringSplitOptions.RemoveEmptyEntries).Take(2)
+        .Select(x => System.Globalization.StringInfo.GetNextTextElement(x).ToUpperInvariant()));
+}
+<div class="person">
+    <span class="avatar" aria-hidden="true">@initials</span>
+    <div>
+        <h1>@name</h1>
+        @if (profile.Email is not null && profile.Email != name)
+        {
+            <span class="muted">@profile.Email</span>
+        }
+        @if (profile.Email is not null && !profile.EmailConfirmed)
+        {
+            <span class="tag warning">@T["not confirmed"]</span>
+        }
+    </div>
+    <a class="button secondary" hidden="@Model.Impersonated" asp-page="/Manage/Profile">@T["Edit"]</a>
+</div>
+@if (Model.Impersonated)
+{
+    <div class="message"><span>@T["On someone else's account you cannot change the password or the email, or delete the account."]</span></div>
+}
+@if (!Model.Impersonated && Model.Features.TwoFactor && profile.HasPassword && !profile.TwoFactorEnabled)
+{
+    <div class="message">
+        <span>@T["A password alone is easy to steal. Turn on two-factor authentication, it takes about a minute."]</span>
+        <a class="button secondary" hidden="@Model.Impersonated" asp-page="/Manage/TwoFactor">@T["Turn on"]</a>
+    </div>
+}
+<section class="card">
+    <div class="head"><h2>@T["How you sign in"]</h2></div>
+    <div class="row">
+        <div class="what">
+            <b>@T["Password"]</b>
+            @if (!profile.HasPassword)
+            {
+                <span class="hint">@T["Not set"]</span>
+            }
+        </div>
+        <a class="button secondary" hidden="@Model.Impersonated" asp-page="/Manage/Password">@(profile.HasPassword ? T["Change"] : T["Set"])</a>
+    </div>
+    @if (Model.Features.Passkeys)
+    {
+        <div class="row">
+            <div class="what"><b>@T["Passkeys"]</b><span class="hint">@(profile.Passkeys.Count == 0 ? T["None"] : string.Join(", ", profile.Passkeys.Select(p => p.Name ?? T["Unnamed"])))</span></div>
+            <a class="button secondary" hidden="@Model.Impersonated" asp-page="/Manage/Passkeys">@T["Manage"]</a>
+        </div>
+    }
+    @if (Model.Features.TwoFactor)
+    {
+        <div class="row">
+            <div class="what"><b>@T["Two-factor authentication"]</b><span class="hint">@(profile.TwoFactorEnabled ? T["On"] : T["Off"])</span></div>
+            <a class="button secondary" hidden="@Model.Impersonated" asp-page="/Manage/TwoFactor">@(profile.TwoFactorEnabled ? T["Manage"] : T["Turn on"])</a>
+        </div>
+    }
+    @if (Model.Features.Providers.Count > 0 || profile.Logins.Count > 0)
+    {
+        <div class="row">
+            <div class="what"><b>@T["External logins"]</b><span class="hint">@(profile.Logins.Count == 0 ? T["None"] : string.Join(", ", profile.Logins.Select(l => l.Title)))</span></div>
+            <a class="button secondary" hidden="@Model.Impersonated" asp-page="/Manage/Logins">@T["Manage"]</a>
+        </div>
+    }
+</section>
+@if (Model.Features.Sessions)
+{
+    <partial name="_Sessions" model="Model" />
+}
+@if (Model.Features.Apps)
+{
+    <section class="card">
+        <div class="row">
+            <div class="what"><b>@T["Applications with access"]</b><span class="hint">@(Model.Apps.Count == 0 ? T["None"] : string.Join(", ", Model.Apps))</span></div>
+            <a class="button secondary" hidden="@Model.Impersonated" asp-page="/Manage/Apps">@T["Manage"]</a>
+        </div>
+    </section>
+}
+<section class="card">
+    <div class="row">
+        <div class="what"><b>@T["Your data"]</b><span class="hint">@(Model.Features.Deletion ? T["Download a copy or delete the account"] : T["Download a copy"])</span></div>
+        <a class="button secondary" hidden="@Model.Impersonated" asp-page="/Manage/PersonalData">@T["Open"]</a>
+    </div>
+</section>

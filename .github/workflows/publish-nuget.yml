@@ -1,0 +1,113 @@
+name: Publish NuGet
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            10.x
+            11.x
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Extract version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+
+      - name: Build SPA
+        working-directory: src/AuthWay.UI/SPA
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build
+        run: |
+          dotnet build src/AuthWay.Core/AuthWay.Core.csproj \
+            --configuration Release \
+            -p:Version=${{ steps.version.outputs.VERSION }}
+          dotnet build src/AuthWay/AuthWay.csproj \
+            --configuration Release \
+            -p:Version=${{ steps.version.outputs.VERSION }}
+          dotnet build src/AuthWay.Account/AuthWay.Account.csproj \
+            --configuration Release \
+            -p:Version=${{ steps.version.outputs.VERSION }}
+          dotnet build src/AuthWay.Client/AuthWay.Client.csproj \
+            --configuration Release \
+            -p:Version=${{ steps.version.outputs.VERSION }}
+          dotnet build src/AuthWay.Server/AuthWay.Server.csproj \
+            --configuration Release \
+            -p:Version=${{ steps.version.outputs.VERSION }}
+          dotnet build src/AuthWay.UI/AuthWay.UI.csproj \
+            --configuration Release \
+            -p:Version=${{ steps.version.outputs.VERSION }}
+          dotnet build src/AuthWay.PostgreSQL/AuthWay.PostgreSQL.csproj \
+            --configuration Release \
+            -p:Version=${{ steps.version.outputs.VERSION }}
+          dotnet build src/AuthWay.SqlServer/AuthWay.SqlServer.csproj \
+            --configuration Release \
+            -p:Version=${{ steps.version.outputs.VERSION }}
+
+      - name: Pack
+        run: |
+          dotnet pack src/AuthWay.Core/AuthWay.Core.csproj \
+            --configuration Release --no-build \
+            -p:Version=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
+          dotnet pack src/AuthWay/AuthWay.csproj \
+            --configuration Release --no-build \
+            -p:Version=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
+          dotnet pack src/AuthWay.Account/AuthWay.Account.csproj \
+            --configuration Release --no-build \
+            -p:Version=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
+          dotnet pack src/AuthWay.Client/AuthWay.Client.csproj \
+            --configuration Release --no-build \
+            -p:Version=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
+          dotnet pack src/AuthWay.Server/AuthWay.Server.csproj \
+            --configuration Release --no-build \
+            -p:Version=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
+          dotnet pack src/AuthWay.UI/AuthWay.UI.csproj \
+            --configuration Release --no-build \
+            -p:Version=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
+          dotnet pack src/AuthWay.PostgreSQL/AuthWay.PostgreSQL.csproj \
+            --configuration Release --no-build \
+            -p:Version=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
+          dotnet pack src/AuthWay.SqlServer/AuthWay.SqlServer.csproj \
+            --configuration Release --no-build \
+            -p:Version=${{ steps.version.outputs.VERSION }} \
+            --output ./nupkgs
+
+      - name: NuGet login
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push to NuGet
+        run: |
+          dotnet nuget push ./nupkgs/*.nupkg \
+            --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate

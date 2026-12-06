@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+    <PropertyGroup>
+        <Description>Account pages for AuthWay: sign-in, registration, password reset, two-factor authentication, passkeys and the user's own profile, rendered on the server.</Description>
+        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+        <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <PackageReference Include="QRCoder" />
+        <ProjectReference Include="..\AuthWay\AuthWay.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="assets\**\*" LogicalName="%(Filename)%(Extension)" />
+        <None Include=".nuget\logo.png" Pack="true" PackagePath="\" />
+        <None Include=".nuget\INTER-LICENSE.txt" Pack="true" PackagePath="\" />
+        <None Include=".nuget\README.md" Pack="true" PackagePath="" />
+        <InternalsVisibleTo Include="Kododo.AuthWay.Tests" />
+    </ItemGroup>
+</Project>

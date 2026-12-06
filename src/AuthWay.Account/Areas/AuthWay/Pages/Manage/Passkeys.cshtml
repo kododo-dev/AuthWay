@@ -1,0 +1,38 @@
+@page "/account/passkeys"
+@model PasskeysModel
+@{
+    ViewData["Title"] = T["Passkeys"];
+}
+<p class="muted">@T["You sign in with a fingerprint, your face or the PIN of the device. There is no password to remember."]</p>
+<section class="card">
+    @if (Model.Profile.Passkeys.Count == 0)
+    {
+        <div class="row">@T["You have no passkeys."]</div>
+    }
+    @foreach (var passkey in Model.Profile.Passkeys)
+    {
+        <details>
+            <summary>
+                <span class="what"><b>@(passkey.Name ?? T["Unnamed"])</b><span class="hint">@T["Added {0}", passkey.CreatedAt.ToLocalTime().ToString("g")]</span></span>
+                <span class="button secondary">@T["Remove"]</span>
+            </summary>
+            <form method="post" asp-page-handler="Remove" asp-route-id="@passkey.Id">
+                <partial name="_CurrentPassword" model="Model" />
+                <button class="danger">@T["Remove"]</button>
+            </form>
+        </details>
+    }
+</section>
+<section class="card">
+    <div class="head"><h2>@T["Add a passkey"]</h2></div>
+    <div class="body">
+        <form method="post" asp-page="/Manage/Passkeys" data-passkey="create" data-options="@Url.Page("/Manage/Passkeys", "Options")"
+              data-unsupported="@T["This browser does not support passkeys."]" data-failed="@T["The passkey was not accepted."]">
+            <input type="hidden" name="credential">
+            <label>@T["Name"]<input name="name" maxlength="100"></label>
+            <partial name="_CurrentPassword" model="Model" />
+            <p class="message error" role="alert" hidden><span></span></p>
+            <button>@T["Add a passkey"]</button>
+        </form>
+    </div>
+</section>

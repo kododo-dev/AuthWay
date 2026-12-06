@@ -1,0 +1,49 @@
+@page "/account/two-factor"
+@model TwoFactorModel
+@{
+    ViewData["Title"] = T["Two-factor authentication"];
+}
+@if (Model.Codes is not null)
+{
+    <section class="card"><div class="body">
+        <partial name="_RecoveryCodes" model="Model.Codes" />
+    </div></section>
+    <div class="actions"><a class="button" asp-page="/Manage/Index">@T["I have saved them"]</a></div>
+}
+else if (Model.Setup is not null)
+{
+    <section class="card">
+        <div class="head"><h2>@T["1. Scan the code"]</h2></div>
+        <div class="body"><partial name="_AuthenticatorKey" model="Model.Setup" /></div>
+    </section>
+    <section class="card">
+        <div class="head"><h2>@T["2. Enter the code"]</h2></div>
+        <div class="body">
+            <form method="post">
+                <label>@T["Code from the authenticator app"]<input name="Code" autocomplete="one-time-code" inputmode="numeric" required></label>
+                <partial name="_CurrentPassword" model="Model" />
+                <button>@T["Turn on"]</button>
+            </form>
+        </div>
+    </section>
+}
+else if (Model.Profile.TwoFactorEnabled)
+{
+    <p class="message done"><span>@T["Two-factor authentication is on."] @T["Recovery codes left: {0}", Model.Profile.RecoveryCodes]</span></p>
+    <section class="card"><div class="body">
+        @if (Model.Profile.TwoFactorRequired)
+        {
+            <p>@T["A role you have requires it, so it cannot be turned off."]</p>
+        }
+        <form method="post" asp-page-handler="Codes">
+            <partial name="_CurrentPassword" model="Model" />
+            <div class="actions">
+                <button>@T["New recovery codes"]</button>
+                @if (!Model.Profile.TwoFactorRequired)
+                {
+                    <button class="danger" asp-page-handler="Disable">@T["Turn off"]</button>
+                }
+            </div>
+        </form>
+    </div></section>
+}

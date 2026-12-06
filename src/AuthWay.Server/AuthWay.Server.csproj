@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>OpenID Connect server for AuthWay: single sign-on for other applications and tokens for APIs, on top of OpenIddict.</Description>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="OpenIddict.EntityFrameworkCore" />
+    <PackageReference Include="OpenIddict.Server.AspNetCore" />
+    <PackageReference Include="OpenIddict.Validation.AspNetCore" />
+    <PackageReference Include="OpenIddict.Validation.ServerIntegration" />
+    <ProjectReference Include="..\AuthWay\AuthWay.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include=".nuget\logo.png" Pack="true" PackagePath="\" />
+    <None Include=".nuget\README.md" Pack="true" PackagePath="" />
+    <InternalsVisibleTo Include="Kododo.AuthWay.Tests" />
+    <InternalsVisibleTo Include="Kododo.AuthWay.PostgreSQL.Tests" />
+    <InternalsVisibleTo Include="Kododo.AuthWay.SqlServer.Tests" />
+  </ItemGroup>
+</Project>

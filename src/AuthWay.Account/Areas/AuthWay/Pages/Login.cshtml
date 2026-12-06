@@ -1,0 +1,64 @@
+@page "/account/login"
+@model LoginModel
+@{
+    ViewData["Title"] = T["Sign in"];
+}
+@if (Model.Features.Passkeys)
+{
+    <form method="post" asp-page-handler="Passkey" asp-route-returnUrl="@Model.ReturnUrl" data-passkey="get"
+          data-options="@Url.Page("/Login", "PasskeyOptions")" data-unsupported="@T["This browser does not support passkeys."]"
+          data-failed="@T["The passkey was not accepted."]">
+        <input type="hidden" name="credential">
+        <button class="secondary">@T["Sign in with a passkey"]</button>
+        <p class="message error" role="alert" hidden><span></span></p>
+    </form>
+}
+@foreach (var provider in Model.Features.Providers)
+{
+    <form method="post" asp-page-handler="External" asp-route-returnUrl="@Model.ReturnUrl">
+        <button class="secondary" name="provider" value="@provider.Name">@T["Sign in with {0}", provider.Title]</button>
+    </form>
+}
+@if (Model.Features.Passkeys || Model.Features.Providers.Count > 0)
+{
+    <div class="or">@T["or with a password"]</div>
+}
+@if (Options.DemoAccount is { } demo)
+{
+    <div class="demo" data-testid="demo-account">
+        <strong>@T["Demo account"]</strong>
+        @if (demo.Description is { } description)
+        {
+            <span class="hint">@description</span>
+        }
+        <dl>
+            <dt>@T["User name or email"]</dt><dd><code>@demo.Name</code></dd>
+            <dt>@T["Password"]</dt><dd><code>@demo.Password</code></dd>
+        </dl>
+        <button type="button" class="secondary" data-demo-name="@demo.Name" data-demo-password="@demo.Password">@T["Fill in"]</button>
+    </div>
+}
+<form method="post" asp-page="/Login" asp-route-returnUrl="@Model.ReturnUrl">
+    <label>@T["User name or email"]<input name="Name" value="@Model.Name" autocomplete="username webauthn" required autofocus></label>
+    <label>@T["Password"]<input type="password" name="Password" autocomplete="current-password" required></label>
+    <div class="split">
+        <label class="check"><input type="checkbox" name="Remember" value="true" checked="@Model.Remember">@T["Remember me"]</label>
+        @if (Model.Features.Email)
+        {
+            <a asp-page="/ForgotPassword">@T["Forgot your password?"]</a>
+        }
+    </div>
+    <button>@T["Sign in"]</button>
+</form>
+@section Below {
+    <ul class="links">
+        @if (Model.Features.Email && Model.Features.ConfirmationRequired)
+        {
+            <li><a asp-page="/ResendConfirmation">@T["Did not get the confirmation email?"]</a></li>
+        }
+        @if (Model.Features.Registration)
+        {
+            <li>@T["No account yet?"] <a asp-page="/Register" asp-route-returnUrl="@Model.ReturnUrl">@T["Create an account"]</a></li>
+        }
+    </ul>
+}

@@ -1,0 +1,25 @@
+@page "/account/personal-data"
+@model PersonalDataModel
+@{
+    ViewData["Title"] = T["Your data"];
+}
+<section class="card">
+    <div class="row">
+        <div class="what">@T["Download what the application keeps about your account."]</div>
+        <form method="post" asp-page="/Manage/PersonalData"><button class="secondary">@T["Download"]</button></form>
+    </div>
+</section>
+@if (Model.Features.Deletion)
+{
+    <section class="card">
+        <div class="head"><h2>@T["Delete the account"]</h2></div>
+        <div class="body">
+            <p>@T["The account is deleted for good."] @T["This cannot be undone."]</p>
+            <form method="post" asp-page-handler="Delete">
+                <label>@T["Type {0} to confirm", Model.Profile.UserName ?? ""]<input name="Confirmation" autocomplete="off" required></label>
+                <partial name="_CurrentPassword" model="Model" />
+                <button class="danger">@T["Delete the account"]</button>
+            </form>
+        </div>
+    </section>
+}

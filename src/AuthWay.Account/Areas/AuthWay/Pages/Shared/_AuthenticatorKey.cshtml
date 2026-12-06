@@ -1,0 +1,4 @@
+@model AuthenticatorSetup
+<p>@T["Scan the picture with an authenticator app, or type in the key:"]</p>
+<div class="qr">@Html.Raw(Model.QrCode)</div>
+<p><code id="key">@Model.Key</code></p>

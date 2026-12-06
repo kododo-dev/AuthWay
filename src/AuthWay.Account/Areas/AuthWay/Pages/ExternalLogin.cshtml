@@ -1,0 +1,23 @@
+@page "/account/external-login"
+@model ExternalLoginModel
+@{
+    ViewData["Title"] = T["Create an account"];
+}
+@if (Model.Done)
+{
+    <p class="message"><span>@(Model.Features.Email
+        ? T["The account has to be confirmed before signing in. If the address has no account yet, an email with a link is on its way."]
+        : T["The account has to be confirmed by an administrator before signing in."])</span></p>
+}
+else if (Model.Features.Registration)
+{
+    <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+        <label>@T["Email"]<input type="email" name="Email" value="@Model.Email" autocomplete="email" required></label>
+        <button>@T["Create an account"]</button>
+    </form>
+}
+else
+{
+    <p>@T["This login has no account here."] @T["Sign in another way and add it to your account."]</p>
+}
+<p class="below"><a asp-page="/Login" asp-route-returnUrl="@Model.ReturnUrl">@T["Back to sign-in"]</a></p>

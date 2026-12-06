@@ -1,0 +1,22 @@
+@page "/account/register"
+@model RegisterModel
+@{
+    ViewData["Title"] = T["Create an account"];
+}
+@if (Model.Done)
+{
+    <p class="message"><span>@(Model.Features.Email
+        ? T["The account has to be confirmed before signing in. If the address has no account yet, an email with a link is on its way."]
+        : T["The account has to be confirmed by an administrator before signing in."])</span></p>
+}
+else
+{
+<form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+    <label>@T["Email"]<input type="email" name="Email" value="@Model.Email" autocomplete="username" required autofocus></label>
+    <partial name="_NewPassword" />
+    <button>@T["Create an account"]</button>
+</form>
+}
+@section Below {
+    <p class="below">@T["Already have an account?"] <a asp-page="/Login" asp-route-returnUrl="@Model.ReturnUrl">@T["Sign in"]</a></p>
+}

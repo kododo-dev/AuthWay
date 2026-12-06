@@ -1,0 +1,20 @@
+@page "/account/first-admin"
+@model FirstAdminModel
+@{
+    ViewData["Title"] = T["First administrator"];
+}
+@if (Model.Done)
+{
+    <p class="message done"><span>@T["The administrator is created. You can sign in."]</span></p>
+    <a class="button" asp-page="/Login" asp-route-returnUrl="@Model.ReturnUrl">@T["Sign in"]</a>
+}
+else
+{
+<p>@T["Create the account of the first administrator."]</p>
+<p class="message"><span>@T["This link works only once. It was in the log of the application."]</span></p>
+<form method="post" asp-route-token="@Model.Token">
+    <label>@T["Email"]<input type="email" name="Email" value="@Model.Email" autocomplete="username" required autofocus></label>
+    <partial name="_NewPassword" />
+    <button>@T["Create an account"]</button>
+</form>
+}

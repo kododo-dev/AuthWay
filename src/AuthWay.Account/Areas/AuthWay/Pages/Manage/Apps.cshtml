@@ -1,0 +1,22 @@
+@page "/account/apps"
+@model AppsModel
+@{
+    ViewData["Title"] = T["Applications with access"];
+}
+<p class="muted">@T["You sign in to them with this account. After you take back access, sign in to them again."]</p>
+<section class="card">
+    @foreach (var app in Model.Apps)
+    {
+        <div class="row">
+            <div class="what">
+                <b>@app.Name</b>
+                <span class="hint">@Model.Describe(app)</span>
+            </div>
+            <form method="post" asp-page="/Manage/Apps" asp-route-id="@app.Id"><button class="danger" aria-label="@T["Take back the access of {0}", app.Name]">@T["Take back access"]</button></form>
+        </div>
+    }
+    @if (Model.Apps.Count == 0)
+    {
+        <div class="row">@T["No application has access to your account."]</div>
+    }
+</section>

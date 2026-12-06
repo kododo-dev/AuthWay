@@ -1,0 +1,20 @@
+@page "/account/confirm-email"
+@model ConfirmEmailModel
+@{
+    ViewData["Title"] = T["Confirm the email address"];
+}
+@if (Model.Done)
+{
+    <p class="message done"><span>@T["The email address is confirmed."]</span></p>
+    <a class="button" asp-page="/Login" asp-route-returnUrl="@Model.ReturnUrl">@T["Sign in"]</a>
+}
+else
+{
+    <form method="post" asp-route-id="@Model.Id" asp-route-token="@Model.Token" asp-route-email="@Model.Email">
+        @if (!string.IsNullOrEmpty(Model.Email))
+        {
+            <p>@Model.Email</p>
+        }
+        <button>@T["Confirm"]</button>
+    </form>
+}

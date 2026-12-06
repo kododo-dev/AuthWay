@@ -1,0 +1,35 @@
+@page "/account/logins"
+@model LoginsModel
+@{
+    ViewData["Title"] = T["External logins"];
+    var others = Model.Features.Providers.Where(p => Model.Profile.Logins.All(l => l.Provider != p.Name)).ToList();
+}
+<p class="muted">@T["You can sign in with them too."]</p>
+<section class="card">
+    @foreach (var login in Model.Profile.Logins)
+    {
+        <details>
+            <summary><span class="what"><b>@login.Title</b></span><span class="button secondary">@T["Remove"]</span></summary>
+            <form method="post" asp-page-handler="Remove">
+                <input type="hidden" name="provider" value="@login.Provider">
+                <input type="hidden" name="key" value="@login.Key">
+                <partial name="_CurrentPassword" model="Model" />
+                <button class="danger">@T["Remove"]</button>
+            </form>
+        </details>
+    }
+    @foreach (var provider in others)
+    {
+        <details>
+            <summary><span class="what"><b>@provider.Title</b><span class="hint">@T["Not connected"]</span></span><span class="button secondary">@T["Add {0}", provider.Title]</span></summary>
+            <form method="post" asp-page="/Manage/Logins">
+                <partial name="_CurrentPassword" model="Model" />
+                <button name="provider" value="@provider.Name">@T["Add {0}", provider.Title]</button>
+            </form>
+        </details>
+    }
+    @if (Model.Profile.Logins.Count == 0 && others.Count == 0)
+    {
+        <div class="row">@T["You have no external logins."]</div>
+    }
+</section>

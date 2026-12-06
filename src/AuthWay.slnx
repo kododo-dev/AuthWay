@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/Demo/">
+    <Project Path="AuthWay.Demo.Web/AuthWay.Demo.Web.csproj" />
+  </Folder>
+  <Folder Name="/Externals/">
+    <Project Path="AuthWay.PostgreSQL/AuthWay.PostgreSQL.csproj" />
+    <Project Path="AuthWay.SqlServer/AuthWay.SqlServer.csproj" />
+  </Folder>
+  <Project Path="AuthWay.Account/AuthWay.Account.csproj" />
+  <Project Path="AuthWay.Client/AuthWay.Client.csproj" />
+  <Project Path="AuthWay.Core/AuthWay.Core.csproj" />
+  <Project Path="AuthWay.Server/AuthWay.Server.csproj" />
+  <Project Path="AuthWay.UI/AuthWay.UI.csproj" />
+  <Project Path="AuthWay/AuthWay.csproj" />
+  <Folder Name="/Tests/">
+    <Project Path="AuthWay.Tests/AuthWay.Tests.csproj" />
+    <Project Path="AuthWay.PostgreSQL.Tests/AuthWay.PostgreSQL.Tests.csproj" />
+    <Project Path="AuthWay.SqlServer.Tests/AuthWay.SqlServer.Tests.csproj" />
+  </Folder>
+</Solution>

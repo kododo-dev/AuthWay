@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit:
+    name: Unit & Integration Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/AuthWay.UI/SPA/package-lock.json
+
+      - name: Build SPA
+        working-directory: src/AuthWay.UI/SPA
+        run: |
+          npm ci
+          npm run build
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.x
+            11.x
+
+      - name: Build
+        run: dotnet build src/AuthWay.slnx --configuration Release
+
+      - name: Test
+        run: >
+          dotnet test src/AuthWay.Tests/AuthWay.Tests.csproj
+          --no-build --configuration Release
+          --logger "trx;LogFilePrefix=unit-results"
+
+      # The migrations of the storage packages, also on real databases (Testcontainers).
+      - name: Test SQL Server
+        run: >
+          dotnet test src/AuthWay.SqlServer.Tests/AuthWay.SqlServer.Tests.csproj
+          --no-build --configuration Release
+          --logger "trx;LogFilePrefix=sqlserver-results"
+
+      - name: Test PostgreSQL
+        run: >
+          dotnet test src/AuthWay.PostgreSQL.Tests/AuthWay.PostgreSQL.Tests.csproj
+          --no-build --configuration Release
+          --logger "trx;LogFilePrefix=postgres-results"
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-results
+          path: "**/*.trx"

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Core abstractions for AuthWay: permissions, groups, sessions and security events. Reference this package to build on AuthWay without its implementation.</Description>
+        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Kododo.AuthWay" />
+        <InternalsVisibleTo Include="Kododo.AuthWay.UI" />
+        <InternalsVisibleTo Include="Kododo.AuthWay.Account" />
+        <InternalsVisibleTo Include="Kododo.AuthWay.Server" />
+        <InternalsVisibleTo Include="Kododo.AuthWay.Client" />
+        <InternalsVisibleTo Include="Kododo.AuthWay.PostgreSQL" />
+        <InternalsVisibleTo Include="Kododo.AuthWay.SqlServer" />
+        <InternalsVisibleTo Include="Kododo.AuthWay.Tests" />
+        <InternalsVisibleTo Include="Kododo.AuthWay.PostgreSQL.Tests" />
+        <InternalsVisibleTo Include="Kododo.AuthWay.SqlServer.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include=".nuget\logo.png" Pack="true" PackagePath="\" />
+        <None Include=".nuget\README.md" Pack="true" PackagePath="" />
+    </ItemGroup>
+</Project>

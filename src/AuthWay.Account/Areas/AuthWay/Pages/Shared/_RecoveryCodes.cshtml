@@ -1,0 +1,13 @@
+@model string[]
+<h2>@T["Recovery codes"]</h2>
+<p class="message"><span>@T["Keep these codes in a safe place. Each works once, when you do not have the authenticator app. They are not shown again."]</span></p>
+<ul class="codes" data-codes>
+    @foreach (var code in Model)
+    {
+        <li><code>@code</code></li>
+    }
+</ul>
+<div class="actions" data-codes-actions hidden>
+    <button type="button" class="secondary" data-copy="@T["Copied"]" aria-live="polite">@T["Copy"]</button>
+    <button type="button" class="secondary" data-download>@T["Download a file"]</button>
+</div>

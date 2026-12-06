@@ -1,0 +1,19 @@
+@page "/account/required-two-factor"
+@model RequiredTwoFactorModel
+@{
+    ViewData["Title"] = T["Set up two-factor authentication"];
+}
+@if (Model.Codes is not null)
+{
+    <partial name="_RecoveryCodes" model="Model.Codes" />
+    <a class="button" href="@(Url.IsLocalUrl(Model.ReturnUrl) ? Model.ReturnUrl : Url.Content("~/"))">@T["I have saved them"]</a>
+}
+else
+{
+    <p class="message"><span>@T["Your account needs it to sign in."]</span></p>
+    <partial name="_AuthenticatorKey" model="Model.Setup!" />
+    <form method="post" asp-route-returnUrl="@Model.ReturnUrl" asp-route-token="@Model.Token">
+        <label>@T["Code from the authenticator app"]<input name="Code" autocomplete="one-time-code" inputmode="numeric" required autofocus></label>
+        <button>@T["Turn on"]</button>
+    </form>
+}

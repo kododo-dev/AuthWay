@@ -1,0 +1,27 @@
+@model ManagePage
+<section class="card">
+    <div class="head">
+        <h2>@T["Where you are signed in"]</h2>
+        @if (Model.Profile.Sessions.Count > 1 && !Model.Impersonated)
+        {
+            <form method="post" asp-page="/Manage/Sessions" asp-page-handler="Others"><button class="secondary">@T["End the other sessions"]</button></form>
+        }
+    </div>
+    @foreach (var session in Model.Profile.Sessions)
+    {
+        <div class="row">
+            <div class="what" title="@session.UserAgent">
+                <b>@(Device.Of(session.UserAgent) ?? T["Unknown device"])</b>
+                <span class="hint">@(session.IpAddress is null ? "" : session.IpAddress + ", ")@T["Last used: {0}", session.LastSeenAt.ToLocalTime().ToString("g")]</span>
+            </div>
+            @if (session.IsCurrent)
+            {
+                <span class="tag">@T["This session"]</span>
+            }
+            else if (!Model.Impersonated)
+            {
+                <form method="post" asp-page="/Manage/Sessions" asp-route-id="@session.Id"><button class="secondary">@T["End"]</button></form>
+            }
+        </div>
+    }
+</section>

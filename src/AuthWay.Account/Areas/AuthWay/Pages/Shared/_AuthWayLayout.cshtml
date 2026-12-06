@@ -1,0 +1,58 @@
+@using System.Globalization
+@inject Microsoft.Extensions.Hosting.IHostEnvironment Environment
+@{
+    var title = Options.Title ?? Environment.ApplicationName;
+    var root = Url.Content("~" + Options.Path);
+    var manage = ViewContext.ViewData.Model as ManagePage;
+    var errors = ((AccountPage)ViewContext.ViewData.Model!).Errors;
+}
+<!doctype html>
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>@ViewData["Title"] | @title</title>
+    <link rel="stylesheet" href="@root/assets/account.css">
+</head>
+<body class="@(manage is null ? "narrow" : "wide")">
+<header>
+    <a class="brand" href="@Url.Content("~/")">
+        @if (Options.LogoUrl is { } logo)
+        {
+            <img src="@Url.Content(logo)" alt="">
+        }
+        @title
+    </a>
+    @if (manage is not null)
+    {
+        <form method="post" asp-area="AuthWay" asp-page="/Logout">
+            <button class="secondary">@T["Sign out"]</button>
+        </form>
+    }
+</header>
+<main>
+    @if (manage is null)
+    {
+        <section class="card">
+            <h1>@ViewData["Title"]</h1>
+            <partial name="_Errors" model="errors" />
+            @RenderBody()
+        </section>
+    }
+    else
+    {
+        if (manage is not IndexModel)
+        {
+            <a class="up" asp-area="AuthWay" asp-page="/Manage/Index">@T["My account"]</a>
+            <h1>@ViewData["Title"]</h1>
+        }
+        <partial name="_Errors" model="errors" />
+        @RenderBody()
+    }
+    @await RenderSectionAsync("Below", required: false)
+</main>
+<script src="@root/assets/account.js"></script>
+<script src="@root/impersonation.js"></script>
+</body>
+</html>

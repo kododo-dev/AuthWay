@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AuthWay\AuthWay.csproj" />
+    <ProjectReference Include="..\AuthWay.Account\AuthWay.Account.csproj" />
+    <ProjectReference Include="..\AuthWay.Server\AuthWay.Server.csproj" />
+    <ProjectReference Include="..\AuthWay.UI\AuthWay.UI.csproj" />
+    <ProjectReference Include="..\AuthWay.PostgreSQL\AuthWay.PostgreSQL.csproj" />
+  </ItemGroup>
+</Project>
